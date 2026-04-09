@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SQL Runner Login</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="login-page">
+    <main class="login-card">
+      <h1>SQL Runner</h1>
+      <p>Enter a username to open the query terminal.</p>
+      <form id="username-form">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" maxlength="40" autocomplete="off" required />
+        <button type="submit">Open Terminal</button>
+      </form>
+    </main>
+
+    <script>
+      const form = document.getElementById('username-form');
+      const input = document.getElementById('username');
+      const storedUsername = localStorage.getItem('sqlRunnerUsername');
+
+      if (storedUsername) {
+        input.value = storedUsername;
+      }
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const username = input.value.trim();
+
+        if (!username) {
+          input.focus();
+          return;
+        }
+
+        localStorage.setItem('sqlRunnerUsername', username);
+        window.location.href = '/terminal.html';
+      });
+    </script>
+  </body>
+</html>

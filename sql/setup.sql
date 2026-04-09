@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS query_logs (
+  id BIGSERIAL PRIMARY KEY,
+  username TEXT NOT NULL,
+  query_text TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

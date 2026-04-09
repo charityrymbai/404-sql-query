@@ -1,0 +1,17 @@
+{
+  "name": "event-404",
+  "version": "1.0.0",
+  "description": "Minimal full-stack SQL query runner with Express and PostgreSQL",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^17.4.1",
+    "express": "^5.2.1",
+    "pg": "^8.20.0"
+  }
+}

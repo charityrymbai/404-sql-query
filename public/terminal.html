@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SQL Terminal</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="terminal-page">
+    <main class="terminal-shell">
+      <header class="terminal-header">
+        <div>
+          <strong>SQL Terminal</strong>
+          <span id="active-user"></span>
+        </div>
+        <a href="/" class="terminal-link">Change user</a>
+      </header>
+
+      <section id="output" class="terminal-output" aria-live="polite"></section>
+
+      <form id="query-form" class="terminal-input-row">
+        <span>&gt;</span>
+        <input
+          id="query-input"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="SELECT * FROM your_table"
+          autofocus
+        />
+      </form>
+    </main>
+
+    <script>
+      const username = localStorage.getItem('sqlRunnerUsername');
+      const activeUser = document.getElementById('active-user');
+      const output = document.getElementById('output');
+      const form = document.getElementById('query-form');
+      const input = document.getElementById('query-input');
+
+      if (!username) {
+        window.location.replace('/');
+      } else {
+        activeUser.textContent = `user: ${username}`;
+      }
+
+      function appendBlock(text, className) {
+        const pre = document.createElement('pre');
+        pre.className = className;
+        pre.textContent = text;
+        output.appendChild(pre);
+        output.scrollTop = output.scrollHeight;
+      }
+
+      function appendQuery(text) {
+        appendBlock(`> ${text}`, 'terminal-query');
+      }
+
+      function appendResult(result) {
+        const payload = {
+          rowCount: result.rowCount,
+          columns: result.columns,
+          rows: result.rows,
+        };
+        appendBlock(JSON.stringify(payload, null, 2), 'terminal-result');
+      }
+
+      function appendError(message) {
+        appendBlock(`ERROR: ${message}`, 'terminal-error');
+      }
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const query = input.value.trim();
+
+        if (!query) {
+          return;
+        }
+
+        appendQuery(query);
+        input.value = '';
+
+        try {
+          const response = await fetch('/run-query', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, query }),
+          });
+
+          if (!response.ok) {
+            appendError(await response.text());
+            return;
+          }
+
+          appendResult(await response.json());
+        } catch (error) {
+          appendError(error.message);
+        }
+      });
+    </script>
+  </body>
+</html>
